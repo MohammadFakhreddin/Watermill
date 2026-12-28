@@ -7,7 +7,7 @@
 
 #include <atomic>
 
-class SpritePipeline : public MFA::IShadingPipeline
+class SpritePipeline : public mfa::IShadingPipeline
 {
 public:
 
@@ -30,32 +30,32 @@ public:
     };
 
     explicit SpritePipeline(
-        std::shared_ptr<MFA::DisplayRenderPass> displayRenderPass,
-        std::shared_ptr<MFA::RT::SamplerGroup> sampler
+        std::shared_ptr<mfa::DisplayRenderPass> displayRenderPass,
+        std::shared_ptr<mfa::RT::SamplerGroup> sampler
     );
 
     ~SpritePipeline();
 
     [[nodiscard]]
-    bool IsBinded(MFA::RT::CommandRecordState const &recordState) const;
+    bool IsBinded(mfa::RT::CommandRecordState const &recordState) const;
 
-    void BindPipeline(MFA::RT::CommandRecordState &recordState) const;
+    void BindPipeline(mfa::RT::CommandRecordState &recordState) const;
 
     [[nodiscard]]
-    MFA::RT::DescriptorSetGroup CreateDescriptorSet(
+    mfa::RT::DescriptorSetGroup CreateDescriptorSet(
         int count,
-        MFA::RT::GpuTexture const &texture
+        mfa::RT::GpuTexture const &texture
     );
 
     void UpdateDescriptorSet(
         int frameIndex,
-        MFA::RT::DescriptorSetGroup &descriptorSetGroup,
-        MFA::RT::GpuTexture const &texture
+        mfa::RT::DescriptorSetGroup &descriptorSetGroup,
+        mfa::RT::GpuTexture const &texture
     ) const;
 
-    void FreeDescriptorSet(MFA::RT::DescriptorSetGroup &descriptorSetGroup);
+    void FreeDescriptorSet(mfa::RT::DescriptorSetGroup &descriptorSetGroup);
 
-    void SetPushConstant(MFA::RT::CommandRecordState &recordState, PushConstants const &pushConstant) const;
+    void SetPushConstant(mfa::RT::CommandRecordState &recordState, PushConstants const &pushConstant) const;
 
     void Reload() override;
 
@@ -65,16 +65,16 @@ private:
 
     void CreatePipeline();
 
-    std::shared_ptr<MFA::DisplayRenderPass> _displayRenderPass{};
+    std::shared_ptr<mfa::DisplayRenderPass> _displayRenderPass{};
 
-    std::shared_ptr<MFA::RT::SamplerGroup> _sampler{};
+    std::shared_ptr<mfa::RT::SamplerGroup> _sampler{};
 
     std::atomic<bool> _descriptorPoolLock{};
-    std::shared_ptr<MFA::RT::DescriptorPool> _descriptorPool{};
+    std::shared_ptr<mfa::RT::DescriptorPool> _descriptorPool{};
 
-    std::shared_ptr<MFA::RT::DescriptorSetLayoutGroup> _descriptorLayout{};
+    std::shared_ptr<mfa::RT::DescriptorSetLayoutGroup> _descriptorLayout{};
 
-    std::shared_ptr<MFA::RT::PipelineGroup> _pipeline{};
+    std::shared_ptr<mfa::RT::PipelineGroup> _pipeline{};
 
     VkShaderStageFlags _pushConstantsStageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
 };

@@ -1,5 +1,7 @@
 # Watermill Engine Architecture
 
+> **Note:** The engine now lives in the `engine/` submodule ([MFA_EngineTemplate](https://github.com/MohammadFakhreddin/MFA_EngineTemplate)), so the module paths below are relative to that repository (`engine/engine/...` from here). The namespace is now `mfa`, and logging uses `std::format` syntax (`MFA_LOG_INFO("x = {}", x)`).
+
 ## Overview
 
 Watermill is a modern C++ game engine built with a modular, performance-focused architecture. The engine leverages Vulkan for graphics rendering, provides HTML/CSS UI capabilities, and implements comprehensive systems for asset management, job scheduling, and scene rendering.

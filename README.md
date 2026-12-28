@@ -20,35 +20,40 @@
 
 ## 📂 Project Structure
 
-- `engine/` — Core engine systems (rendering, assets, entities, jobs, time)
+- `engine/` — The shared MFA engine, a git submodule of [MFA_EngineTemplate](https://github.com/MohammadFakhreddin/MFA_EngineTemplate). Its modules live under `engine/engine/`:
+  - core systems (rendering, assets, entities, jobs, time)
+  - `shared/` — common rendering utilities and components
+  - `webview/` — HTML/CSS rendering integration with Vulkan
+  - `physics_2d/` — 2D physics system (in development)
+  - `gizmos/` — [debug visualization tools](engine/engine/gizmos/Gizmos.md)
 - `executables/` — Game implementations (TimeShift platformer demo)
-- `shared/` — Common rendering utilities and components
-- `webview/` — HTML/CSS rendering integration with Vulkan
-- `physics_2d/` — 2D physics system (in development)
-- `gizmos/` — [Debug visualization tools](gizmos/Gizmos.md)
-- `assets/` — Shaders, textures, models, and game resources
-- `docs/` — [Comprehensive documentation](docs/README.md)
+- `assets/` — Game shaders, textures, models and levels. The engine's own shaders are compiled from the submodule at build time.
+- `docs/` — Documentation (see below)
 
 ---
 
 ## 🛠️ Build Instructions
 
-First, ensure you have installed the Vulkan SDK and CMake (version 3.10+).
+You need CMake 3.21+, a C++23 compiler with `std::format` (GCC 13 or newer; tested with GCC 14) and the Vulkan SDK (`glslc` compiles the shaders at build time).
 
-1. Clone the repository with submodules:
+1. Clone the repository with submodules (CMake also fetches them if they are missing):
    ```bash
    git clone --recurse-submodules https://github.com/MohammadFakhreddin/Watermill.git
+   ```
 
 2. Create a build directory:
    ```bash
    mkdir build
    cd build
+   ```
 3. Configure the project with CMake:
    ```bash
    cmake ..
+   ```
 4. Build the project:
    ```bash
    cmake --build .
+   ```
 
 ---
 
@@ -81,7 +86,7 @@ Controls:
 
 ## 🛠️ Technology Stack
 
-- **C++17** - Core language
+- **C++23** - Core language
 - **Vulkan** - Graphics API
 - **SDL2** - Window management and input
 - **GLM** - Mathematics library

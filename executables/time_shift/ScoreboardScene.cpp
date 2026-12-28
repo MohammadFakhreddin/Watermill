@@ -3,22 +3,21 @@
 #include "BedrockPath.hpp"
 #include "LogicalDevice.hpp"
 
-using namespace MFA;
+using namespace mfa;
 
 //======================================================================================================================
 
 ScoreboardScene::ScoreboardScene(WebViewContainer::Params const &webviewParams, Params params) :
     _params(std::move(params))
 {
-    auto const *device = LogicalDevice::Instance;
 
     auto const htmlPath = Path::Get("ui/scoreboard/Scoreboard.html");
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer = std::make_unique<WebViewContainer>(htmlPath.c_str(), clip, webviewParams);
 }
@@ -48,13 +47,12 @@ void ScoreboardScene::Render(RT::CommandRecordState &recordState)
 
 void ScoreboardScene::Resize()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnResize(clip);
 }
@@ -63,13 +61,12 @@ void ScoreboardScene::Resize()
 
 void ScoreboardScene::Reload()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnReload(clip);
 }

@@ -13,9 +13,9 @@ public:
 
     virtual void Update(float deltaTime) = 0;
 
-    virtual void UpdateBuffers(MFA::RT::CommandRecordState &recordState) = 0;
+    virtual void UpdateBuffers(mfa::RT::CommandRecordState &recordState) = 0;
 
-    virtual void Render(MFA::RT::CommandRecordState & recordState) = 0;
+    virtual void Render(mfa::RT::CommandRecordState & recordState) = 0;
 
     virtual void Resize() = 0;
 

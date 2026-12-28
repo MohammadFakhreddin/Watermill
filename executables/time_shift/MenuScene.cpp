@@ -7,7 +7,7 @@
 #include "LogicalDevice.hpp"
 #include "Time.hpp"
 
-using namespace MFA;
+using namespace mfa;
 
 //======================================================================================================================
 
@@ -17,15 +17,14 @@ MenuScene::MenuScene(
 )
     : _menuParams(std::move(menuParams))
 {
-    auto const * device = LogicalDevice::Instance;
 
     auto const htmlPath = Path::Get("ui/menu/Menu.html");
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer = std::make_unique<WebViewContainer>(htmlPath.c_str(), clip, webviewParams);
     _webViewContainer->SetText(_webViewContainer->GetElementById("title"), "The tragedy of fallen game engine! 2");
@@ -42,14 +41,14 @@ void MenuScene::Update(float deltaTime)
 
 //======================================================================================================================
 
-void MenuScene::UpdateBuffers(MFA::RT::CommandRecordState &recordState)
+void MenuScene::UpdateBuffers(mfa::RT::CommandRecordState &recordState)
 {
     _webViewContainer->UpdateBuffer(recordState);
 }
 
 //======================================================================================================================
 
-void MenuScene::Render(MFA::RT::CommandRecordState &recordState)
+void MenuScene::Render(mfa::RT::CommandRecordState &recordState)
 {
     _webViewContainer->DisplayPass(recordState);
 }
@@ -58,13 +57,12 @@ void MenuScene::Render(MFA::RT::CommandRecordState &recordState)
 
 void MenuScene::Resize()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnResize(clip);
 }
@@ -73,13 +71,12 @@ void MenuScene::Resize()
 
 void MenuScene::Reload()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnReload(clip);
 }

@@ -9,8 +9,8 @@ class Player
 public:
 
     explicit Player(
-        MFA::Transform* transform,
-        MFA::AABB_Collider* collider,
+        mfa::Transform* transform,
+        mfa::AABB_Collider* collider,
         float moveSpeed = 5.0f
     );
 
@@ -19,15 +19,15 @@ public:
     void SetMovementInput(glm::vec2 const& input);
 
     [[nodiscard]]
-    MFA::Transform* GetTransform() const { return mTransform; }
+    mfa::Transform* GetTransform() const { return mTransform; }
 
     [[nodiscard]]
     glm::vec2 GetPosition() const;
 
 private:
 
-    MFA::Transform* mTransform = nullptr;
-    MFA::AABB_Collider* mCollider = nullptr;
+    mfa::Transform* mTransform = nullptr;
+    mfa::AABB_Collider* mCollider = nullptr;
 
     float mMoveSpeed = 5.0f;
     glm::vec2 mMovementInput{0.0f, 0.0f}; // x: left/right, y: up/down (future use)

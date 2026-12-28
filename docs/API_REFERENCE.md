@@ -1,5 +1,7 @@
 # API Reference
 
+> **Note:** The engine now lives in the `engine/` submodule ([MFA_EngineTemplate](https://github.com/MohammadFakhreddin/MFA_EngineTemplate)), so the module paths below are relative to that repository (`engine/engine/...` from here). The namespace is now `mfa`, and logging uses `std::format` syntax (`MFA_LOG_INFO("x = {}", x)`).
+
 This document provides a comprehensive reference for the key classes, interfaces, and APIs in the Watermill engine.
 
 ## Table of Contents

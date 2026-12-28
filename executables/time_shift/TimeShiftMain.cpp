@@ -7,7 +7,7 @@
 #include "ResourceManager.hpp"
 #include "TimeShiftApp.hpp"
 
-using namespace MFA;
+using namespace mfa;
 
 int main()
 {
@@ -17,7 +17,7 @@ int main()
                                      .fullScreen = false,
                                      .applicationName = "Timeshift"};
 
-    auto device = LogicalDevice::Instantiate(params);
+    auto device = LogicalDevice::Init(params);
 
     if (SDL_JoystickOpen(0) != nullptr) SDL_JoystickEventState(SDL_ENABLE);
 
@@ -33,7 +33,7 @@ int main()
     {
         auto path = std::make_unique<Path>();
 
-        auto jobSystem = MFA::JobSystem::Instantiate();
+        auto jobSystem = mfa::JobSystem::Instantiate();
         auto resourceManager = ResourceManager::Instantiate();
 
         auto app = std::make_shared<TimeShiftApp>();

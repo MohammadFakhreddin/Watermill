@@ -64,7 +64,7 @@ public:
         float near {};
         float far {};
 
-        MFA::Transform * transform = nullptr;
+        mfa::Transform * transform = nullptr;
     };
 
     struct SpriteRenderer
@@ -74,7 +74,7 @@ public:
         bool flipY = false;
         glm::vec4 color {};
 
-        MFA::Transform * transform = nullptr;
+        mfa::Transform * transform = nullptr;
     };
 
     struct BoxCollider2D
@@ -83,7 +83,7 @@ public:
         glm::vec2 offset {};
         glm::vec2 size {};
 
-        MFA::Transform * transform = nullptr;
+        mfa::Transform * transform = nullptr;
     };
 
     struct PatrolEnemy
@@ -91,13 +91,13 @@ public:
         float movementSpeed {};
         std::vector<glm::vec2> patrolPositions {};
 
-        MFA::Transform * transform = nullptr;
+        mfa::Transform * transform = nullptr;
     };
 
     explicit LevelParser(const std::filesystem::path &json_path);
 
     [[nodiscard]]
-    std::vector<std::shared_ptr<MFA::Transform>> const & GetTransforms() const {return transforms;}
+    std::vector<std::shared_ptr<mfa::Transform>> const & GetTransforms() const {return transforms;}
 
     [[nodiscard]]
     std::vector<std::shared_ptr<SpriteRenderer>> const & GetSpriteInstances(int const spriteIndex)
@@ -116,7 +116,7 @@ public:
     std::vector<std::shared_ptr<Buffer>> const & GetBuffers() const {return buffers;}
 
     [[nodiscard]]
-    std::shared_ptr<MFA::Blob> const & GetBlob() const {return blob;}
+    std::shared_ptr<mfa::Blob> const & GetBlob() const {return blob;}
 
     [[nodiscard]]
     std::vector<std::shared_ptr<BoxCollider2D>> GetColliders() const {return colliders;}
@@ -131,11 +131,11 @@ private:
     void ParseSprites(nlohmann::json const & rawSprites);
     void ParseCameras(nlohmann::json const & rawCameras);
     void ParseSpriteRenderers(nlohmann::json const & rawSpriteRenderers);
-    void ParseTransforms(MFA::Transform * parent, nlohmann::json const & rawChildren);
+    void ParseTransforms(mfa::Transform * parent, nlohmann::json const & rawChildren);
     void ParseBoxColliders2D(nlohmann::json const & rawBoxColliders);
     void ParsePatrolEnemies(nlohmann::json const & rawPatrolEnemies);
 
-    std::vector<std::shared_ptr<MFA::Transform>> transforms {};
+    std::vector<std::shared_ptr<mfa::Transform>> transforms {};
 
     std::unordered_map<int, std::vector<std::shared_ptr<SpriteRenderer>>> rendererMap {};
     std::vector<std::shared_ptr<SpriteRenderer>> renderers{};
@@ -148,6 +148,6 @@ private:
     std::vector<std::shared_ptr<Camera>> cameras {};
     std::vector<std::string> textures {};
     std::vector<std::shared_ptr<Buffer>> buffers {};
-    std::shared_ptr<MFA::Blob> blob {};
+    std::shared_ptr<mfa::Blob> blob {};
 
 };

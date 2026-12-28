@@ -34,9 +34,9 @@ public:
 
     void Update(float deltaTime) override;
 
-    void UpdateBuffers(MFA::RT::CommandRecordState &recordState) override;
+    void UpdateBuffers(mfa::RT::CommandRecordState &recordState) override;
 
-    void Render(MFA::RT::CommandRecordState &recordState) override;
+    void Render(mfa::RT::CommandRecordState &recordState) override;
 
     void Resize() override;
 
@@ -60,8 +60,8 @@ private:
     [[nodiscard]]
     static bool DeterminePhysicsLayer(
         Constants::GameTags tag,
-        MFA::Physics2D::Layer& outLayer,
-        MFA::Physics2D::Layer& outLayerMask
+        mfa::Physics2D::Layer& outLayer,
+        mfa::Physics2D::Layer& outLayerMask
     );
 
     std::unique_ptr<WebViewContainer> _webViewContainer;
@@ -70,14 +70,14 @@ private:
 
     Params _params;
 
-    std::vector<std::shared_ptr<MFA::Transform>> _transforms;
+    std::vector<std::shared_ptr<mfa::Transform>> _transforms;
 
     std::vector<std::shared_ptr<SpriteRenderer::Sprite>> _sprites;
 
     struct SpriteInstance
     {
         SpriteRenderer::Sprite * sprite;
-        MFA::Transform * transform;
+        mfa::Transform * transform;
         glm::mat4 scaleMat;
         glm::vec4 color;
     };
@@ -85,12 +85,12 @@ private:
     std::shared_ptr<SpriteRenderer> _spriteRenderer;
     std::vector<std::shared_ptr<PatrolEnemy>> _patrolEnemies;
 
-    std::unique_ptr<MFA::Physics2D> _physics2D;
-    std::vector<std::shared_ptr<MFA::AABB_Collider>> _colliders;
+    std::unique_ptr<mfa::Physics2D> _physics2D;
+    std::vector<std::shared_ptr<mfa::AABB_Collider>> _colliders;
 
     std::unique_ptr<Player> _player;
 
-    MFA::Transform * _spawnPoint = nullptr;
+    mfa::Transform * _spawnPoint = nullptr;
 
     float _cameraLeft{};
     float _cameraRight{};

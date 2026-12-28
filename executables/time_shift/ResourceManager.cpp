@@ -6,7 +6,7 @@
 #include "RenderTypes.hpp"
 #include "ScopeLock.hpp"
 
-using namespace MFA;
+using namespace mfa;
 
 //======================================================================================================================
 
@@ -37,13 +37,12 @@ void ResourceManager::Destroy()
 ResourceManager::ResourceManager()
 {
     // TODO: The other approach should have worked as well
-    // LogicalDevice::Instance->AddRenderTask([](RT::CommandRecordState & recordState)->bool
+    // LogicalDevice::AddRenderTask([](RT::CommandRecordState & recordState)->bool
     // {
-    auto * logicalDevice = LogicalDevice::Instance;
-    auto * device = logicalDevice->GetVkDevice();
-    auto * physicalDevice = logicalDevice->GetPhysicalDevice();
-    auto * commandPool = logicalDevice->GetGraphicCommandPool();
-    auto * graphicQueue = logicalDevice->GetGraphicQueue();
+    auto * device = LogicalDevice::GetVkDevice();
+    auto * physicalDevice = LogicalDevice::GetPhysicalDevice();
+    auto * commandPool = LogicalDevice::GetGraphicCommandPool();
+    auto * graphicQueue = LogicalDevice::GetGraphicQueue();
 
     auto commandBuffer = RB::BeginSingleTimeCommand(device, *commandPool);
 
@@ -201,10 +200,9 @@ void ResourceManager::RequestNextMipmap(std::weak_ptr<ImageData> imageDataWeak, 
             name = mipPath;
         }
 
-        auto * logicalDevice = LogicalDevice::Instance;
-        auto * device = logicalDevice->GetVkDevice();
-        auto * commandPool = logicalDevice->GetGraphicCommandPool();
-        auto * physicalDevice = logicalDevice->GetPhysicalDevice();
+        auto * device = LogicalDevice::GetVkDevice();
+        auto * commandPool = LogicalDevice::GetGraphicCommandPool();
+        auto * physicalDevice = LogicalDevice::GetPhysicalDevice();
 
         MFA_SCOPE_LOCK(commandPool->lock);
         std::shared_ptr commandBufferGroup = RB::BeginSecondaryCommand(
@@ -229,7 +227,7 @@ void ResourceManager::RequestNextMipmap(std::weak_ptr<ImageData> imageDataWeak, 
         auto const buffer = cpuTexture->GetMipmapBuffer(0);
         if (buffer == nullptr || buffer->IsValid() == false)
         {
-            MFA_LOG_WARN("Failed to load image: %s", name.c_str());
+            MFA_LOG_WARN("Failed to load image: {}", name);
             return;
         }
         // MFA_ASSERT(buffer != nullptr && buffer->IsValid() == true);
@@ -263,7 +261,7 @@ void ResourceManager::RequestNextMipmap(std::weak_ptr<ImageData> imageDataWeak, 
             .gpuTexture = gpuTexture,
             .stageBuffer = stageBuffer,
             .commandBufferGroup = commandBufferGroup,
-            .lifeTime = (int)LogicalDevice::Instance->GetMaxFramePerFlight() + 1
+            .lifeTime = (int)LogicalDevice::GetMaxFramePerFlight() + 1
         });
         LogicalDevice::AddRenderTask([imageBuffer](const RT::CommandRecordState & recordState)->bool
         {

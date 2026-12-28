@@ -6,18 +6,18 @@
 #include "LogicalDevice.hpp"
 #include "ScopeLock.hpp"
 
-using namespace MFA;
+using namespace mfa;
 
 //======================================================================================================================
 // TODO: There is alot of room for optimization
 SpritePipeline::SpritePipeline(
-    std::shared_ptr<MFA::DisplayRenderPass> displayRenderPass,
-    std::shared_ptr<MFA::RT::SamplerGroup> sampler
+    std::shared_ptr<mfa::DisplayRenderPass> displayRenderPass,
+    std::shared_ptr<mfa::RT::SamplerGroup> sampler
 )
     : _displayRenderPass(std::move(displayRenderPass))
     , _sampler(std::move(sampler))
 {
-    _descriptorPool = RB::CreateDescriptorPool(LogicalDevice::Instance->GetVkDevice(), 10000, VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT);
+    _descriptorPool = RB::CreateDescriptorPool(LogicalDevice::GetVkDevice(), 10000, VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT);
     CreateDescriptorLayout();
     CreatePipeline();
 }
@@ -33,7 +33,7 @@ SpritePipeline::~SpritePipeline()
 
 //======================================================================================================================
 
-bool SpritePipeline::IsBinded(MFA::RT::CommandRecordState const &recordState) const
+bool SpritePipeline::IsBinded(mfa::RT::CommandRecordState const &recordState) const
 {
     if (recordState.pipeline == _pipeline.get())
     {
@@ -44,7 +44,7 @@ bool SpritePipeline::IsBinded(MFA::RT::CommandRecordState const &recordState) co
 
 //======================================================================================================================
 
-void SpritePipeline::BindPipeline(MFA::RT::CommandRecordState &recordState) const
+void SpritePipeline::BindPipeline(mfa::RT::CommandRecordState &recordState) const
 {
     if (IsBinded(recordState))
     {
@@ -56,12 +56,12 @@ void SpritePipeline::BindPipeline(MFA::RT::CommandRecordState &recordState) cons
 
 //======================================================================================================================
 
-MFA::RT::DescriptorSetGroup SpritePipeline::CreateDescriptorSet(int count, MFA::RT::GpuTexture const &texture)
+mfa::RT::DescriptorSetGroup SpritePipeline::CreateDescriptorSet(int count, mfa::RT::GpuTexture const &texture)
 {
     MFA_ASSERT(count >= 1);
     MFA_SCOPE_LOCK(_descriptorPoolLock);
     auto descriptorSetGroup = RB::CreateDescriptorSet(
-        LogicalDevice::Instance->GetVkDevice(),
+        LogicalDevice::GetVkDevice(),
         _descriptorPool->descriptorPool,
         _descriptorLayout->descriptorSetLayout,
         count
@@ -79,8 +79,8 @@ MFA::RT::DescriptorSetGroup SpritePipeline::CreateDescriptorSet(int count, MFA::
 
 void SpritePipeline::UpdateDescriptorSet(
     int frameIndex,
-    MFA::RT::DescriptorSetGroup &descriptorSetGroup,
-    MFA::RT::GpuTexture const &texture
+    mfa::RT::DescriptorSetGroup &descriptorSetGroup,
+    mfa::RT::GpuTexture const &texture
 ) const
 {
     auto const &descriptorSet = descriptorSetGroup.descriptorSets[frameIndex];
@@ -98,12 +98,11 @@ void SpritePipeline::UpdateDescriptorSet(
 
 //======================================================================================================================
 
-void SpritePipeline::FreeDescriptorSet(MFA::RT::DescriptorSetGroup &descriptorSetGroup)
+void SpritePipeline::FreeDescriptorSet(mfa::RT::DescriptorSetGroup &descriptorSetGroup)
 {
     MFA_SCOPE_LOCK(_descriptorPoolLock);
-    auto *device = LogicalDevice::Instance;
     vkFreeDescriptorSets(
-        device->GetVkDevice(),
+        LogicalDevice::GetVkDevice(),
         _descriptorPool->descriptorPool,
         descriptorSetGroup.descriptorSets.size(),
         descriptorSetGroup.descriptorSets.data()
@@ -112,7 +111,7 @@ void SpritePipeline::FreeDescriptorSet(MFA::RT::DescriptorSetGroup &descriptorSe
 
 //======================================================================================================================
 
-void SpritePipeline::SetPushConstant(MFA::RT::CommandRecordState &recordState, PushConstants const &pushConstant) const
+void SpritePipeline::SetPushConstant(mfa::RT::CommandRecordState &recordState, PushConstants const &pushConstant) const
 {
     RB::PushConstants(
         recordState,
@@ -145,7 +144,7 @@ void SpritePipeline::CreateDescriptorLayout()
     bindings.emplace_back(combinedImageSampler);
 
     _descriptorLayout = RB::CreateDescriptorSetLayout(
-        LogicalDevice::Instance->GetVkDevice(),
+        LogicalDevice::GetVkDevice(),
         static_cast<uint8_t>(bindings.size()), bindings.data()
     );
 }
@@ -168,7 +167,7 @@ void SpritePipeline::CreatePipeline()
         VK_SHADER_STAGE_VERTEX_BIT,
         "main"
     );
-    auto gpuVertexShader = RB::CreateShader(LogicalDevice::Instance->GetVkDevice(), cpuVertexShader);
+    auto gpuVertexShader = RB::CreateShader(LogicalDevice::GetVkDevice(), cpuVertexShader);
 
     // Fragment shader
     {
@@ -184,7 +183,7 @@ void SpritePipeline::CreatePipeline()
         VK_SHADER_STAGE_FRAGMENT_BIT,
         "main"
     );
-    auto gpuFragmentShader = RB::CreateShader(LogicalDevice::Instance->GetVkDevice(), cpuFragmentShader);
+    auto gpuFragmentShader = RB::CreateShader(LogicalDevice::GetVkDevice(), cpuFragmentShader);
 
     std::vector<RT::GpuShader const *> shaders{gpuVertexShader.get(), gpuFragmentShader.get()};
 
@@ -216,7 +215,7 @@ void SpritePipeline::CreatePipeline()
     RB::CreateGraphicPipelineOptions pipelineOptions{};
     pipelineOptions.useStaticViewportAndScissor = false;
     pipelineOptions.primitiveTopology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-    pipelineOptions.rasterizationSamples = LogicalDevice::Instance->GetMaxSampleCount();
+    pipelineOptions.rasterizationSamples = LogicalDevice::GetMaxSampleCount();
     pipelineOptions.cullMode = VK_CULL_MODE_NONE;
     pipelineOptions.polygonMode = VK_POLYGON_MODE_FILL;
     pipelineOptions.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
@@ -248,17 +247,17 @@ void SpritePipeline::CreatePipeline()
     std::vector<VkDescriptorSetLayout> setLayout{_descriptorLayout->descriptorSetLayout};
 
     const auto pipelineLayout = RB::CreatePipelineLayout(
-        LogicalDevice::Instance->GetVkDevice(),
+        LogicalDevice::GetVkDevice(),
         setLayout.size(),
         setLayout.data(),
         pushConstantRanges.size(),
         pushConstantRanges.data()
     );
 
-    auto surfaceCapabilities = LogicalDevice::Instance->GetSurfaceCapabilities();
+    auto surfaceCapabilities = LogicalDevice::GetSurfaceCapabilities();
 
     _pipeline = RB::CreateGraphicPipeline(
-        LogicalDevice::Instance->GetVkDevice(),
+        LogicalDevice::GetVkDevice(),
         static_cast<uint8_t>(shaders.size()),
         shaders.data(),
         bindingDescriptions.size(),

@@ -18,7 +18,7 @@
 #include "Gizmos.hpp"
 #include "imgui.h"
 
-using namespace MFA;
+using namespace mfa;
 
 //======================================================================================================================
 
@@ -26,18 +26,17 @@ GameScene::GameScene(WebViewContainer::Params const &webviewParams, Params gameP
 {
     // MFA_LOG_INFO("Loading level %s", _params.levelName.c_str());
 
-    auto const *device = MFA::LogicalDevice::Instance;
 
     _spriteRenderer = _params.spriteRenderer;
     MFA_ASSERT(_spriteRenderer != nullptr);
 
-    auto const htmlPath = MFA::Path::Get("ui/game/Game.html");
+    auto const htmlPath = mfa::Path::Get("ui/game/Game.html");
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer = std::make_unique<WebViewContainer>(htmlPath.c_str(), clip, webviewParams);
 
@@ -72,7 +71,7 @@ void GameScene::Update(float const deltaTime)
     {
         _initialized = true;
         // TODO: We can sort images based on size and load the largest ones last as well
-        auto levelPath = MFA::Path::Get(_params.levelPath);
+        auto levelPath = mfa::Path::Get(_params.levelPath);
         MFA_ASSERT(std::filesystem::exists(levelPath) == true);
 
         std::weak_ptr weakRef = shared_from_this();
@@ -96,7 +95,7 @@ void GameScene::Update(float const deltaTime)
 
     {
         std::string text{};
-        MFA_STRING(text, "Time: %d", (int)_passedTime);
+        text = mfa::String::Format("Time: {}", (int)_passedTime);
         _webViewContainer->SetText(_timeText, text.c_str());
     }
 
@@ -127,14 +126,14 @@ void GameScene::Update(float const deltaTime)
 
 //======================================================================================================================
 
-void GameScene::UpdateBuffers(MFA::RT::CommandRecordState &recordState)
+void GameScene::UpdateBuffers(mfa::RT::CommandRecordState &recordState)
 {
     _webViewContainer->UpdateBuffer(recordState);
 }
 
 //======================================================================================================================
 
-void GameScene::Render(MFA::RT::CommandRecordState &recordState)
+void GameScene::Render(mfa::RT::CommandRecordState &recordState)
 {
     if (_isReadyToRender == true)
     {
@@ -143,9 +142,8 @@ void GameScene::Render(MFA::RT::CommandRecordState &recordState)
         auto const xCenter = (worldWidth / 2) + _cameraLeft;
         // auto const yCenter = (worldHeight / 2) + _cameraBottom;
 
-        auto const * device = LogicalDevice::Instance;
-        auto const windowWidth = device->GetWindowWidth();
-        auto const windowHeight = device->GetWindowHeight();
+        auto const windowWidth = LogicalDevice::GetWindowWidth();
+        auto const windowHeight = LogicalDevice::GetWindowHeight();
         auto const ratio = (float)windowWidth / (float)windowHeight;
 
         auto const newWidth = ratio * worldHeight ;
@@ -188,13 +186,12 @@ void GameScene::Render(MFA::RT::CommandRecordState &recordState)
 
 void GameScene::Resize()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnResize(clip);
 }
@@ -203,13 +200,12 @@ void GameScene::Resize()
 
 void GameScene::Reload()
 {
-    auto const *device = LogicalDevice::Instance;
 
     litehtml::position clip;
     clip.x = 0;
     clip.y = 0;
-    clip.width = device->GetWindowWidth();
-    clip.height = device->GetWindowHeight();
+    clip.width = LogicalDevice::GetWindowWidth();
+    clip.height = LogicalDevice::GetWindowHeight();
 
     _webViewContainer->OnReload(clip);
 }
@@ -261,9 +257,8 @@ void GameScene::ReadLevelFromJson(std::shared_ptr<LevelParser> levelParser)
 
     std::weak_ptr sceneRef = shared_from_this();
 
-    auto *logicalDevice = LogicalDevice::Instance;
-    auto *device = logicalDevice->GetVkDevice();
-    auto *commandPool = logicalDevice->GetGraphicCommandPool();
+    auto *device = LogicalDevice::GetVkDevice();
+    auto *commandPool = LogicalDevice::GetGraphicCommandPool();
 
     MFA_SCOPE_LOCK(commandPool->lock);
     auto commandBufferGroup = RB::BeginSecondaryCommand(device, *commandPool);
@@ -405,7 +400,7 @@ void GameScene::ReadLevelFromJson(std::shared_ptr<LevelParser> levelParser)
                     [spriteIndex, sceneRef](std::shared_ptr<RT::GpuTexture> gpuTexture) -> void
                     {
                         std::shared_ptr<int> counter =
-                            std::make_shared<int>(LogicalDevice::Instance->GetMaxFramePerFlight());
+                            std::make_shared<int>(LogicalDevice::GetMaxFramePerFlight());
                         LogicalDevice::AddRenderTask(
                             [spriteIndex, sceneRef, gpuTexture, counter](RT::CommandRecordState &recordState) -> bool
                             {
@@ -454,7 +449,7 @@ void GameScene::ReadLevelFromJson(std::shared_ptr<LevelParser> levelParser)
                 }
 
                 // Create AABB_Collider with proper size and offset
-                auto aabbCollider = std::make_shared<MFA::AABB_Collider>(
+                auto aabbCollider = std::make_shared<mfa::AABB_Collider>(
                     collider->transform,
                     layer,
                     layerMask,
@@ -513,7 +508,7 @@ void GameScene::ReadLevelFromJson(std::shared_ptr<LevelParser> levelParser)
     RB::EndCommandBuffer(commandBuffer);
 
     std::weak_ptr weakRef = shared_from_this();
-    logicalDevice->AddRenderTask(
+    LogicalDevice::AddRenderTask(
         [commandBufferGroup = std::move(commandBufferGroup), stageBuffers,
          weakRef](RT::CommandRecordState &recordState) -> bool
         {
@@ -525,7 +520,7 @@ void GameScene::ReadLevelFromJson(std::shared_ptr<LevelParser> levelParser)
 
             RB::ExecuteCommandBuffer(recordState.commandBuffer, *commandBufferGroup);
 
-            std::shared_ptr<int> counter = std::make_shared<int>(LogicalDevice::Instance->GetMaxFramePerFlight() + 1);
+            std::shared_ptr<int> counter = std::make_shared<int>(LogicalDevice::GetMaxFramePerFlight() + 1);
             LogicalDevice::AddRenderTask(
                 [stageBuffers, counter](RT::CommandRecordState const &recordState) -> bool
                 {

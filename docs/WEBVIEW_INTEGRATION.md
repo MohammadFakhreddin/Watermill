@@ -1,5 +1,7 @@
 # WebView Integration Documentation
 
+> **Note:** The engine now lives in the `engine/` submodule ([MFA_EngineTemplate](https://github.com/MohammadFakhreddin/MFA_EngineTemplate)), so the module paths below are relative to that repository (`engine/engine/...` from here). The namespace is now `mfa`, and logging uses `std::format` syntax (`MFA_LOG_INFO("x = {}", x)`).
+
 ## Overview
 
 The WebView module enables HTML/CSS rendering within the Vulkan graphics pipeline, allowing developers to create rich user interfaces using familiar web technologies while maintaining high-performance GPU rendering. This integration bridges the gap between web content and native graphics.

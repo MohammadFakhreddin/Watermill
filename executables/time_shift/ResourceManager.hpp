@@ -7,11 +7,11 @@
 #include <future>
 #include <unordered_map>
 
-namespace MFA::RenderTypes
+namespace mfa::RenderTypes
 {
     struct BufferAndMemory;
 }
-namespace MFA
+namespace mfa
 {
     namespace Asset
     {
@@ -37,14 +37,14 @@ public:
     explicit ResourceManager();
     ~ResourceManager();
 
-    using ImageCallback = std::function<void(std::shared_ptr<MFA::RT::GpuTexture>)>;
+    using ImageCallback = std::function<void(std::shared_ptr<mfa::RT::GpuTexture>)>;
     static void RequestImage(char const * name, const ImageCallback & callback);
 
     // Temporary we should not need this
     static void ForceCleanUp();
 
     [[nodiscard]]
-    static std::shared_ptr<MFA::RT::GpuTexture> ErrorTexture()
+    static std::shared_ptr<mfa::RT::GpuTexture> ErrorTexture()
     {
         auto rc = _instance.lock();
         if (rc == nullptr)
@@ -62,9 +62,9 @@ private:
         bool hasMipmaps = false;
         int mipCount = 0;
         int currentMipLevel = -1;
-        // MFA::ThreadSafeQueue<ImageCallback> callbacks;
+        // mfa::ThreadSafeQueue<ImageCallback> callbacks;
         std::vector<ImageCallback> callbacks;
-        std::weak_ptr<MFA::RenderTypes::GpuTexture> gpuTexture;
+        std::weak_ptr<mfa::RenderTypes::GpuTexture> gpuTexture;
     };
 
     enum class Priority : int
@@ -79,10 +79,10 @@ private:
     std::unordered_map<std::string, std::shared_ptr<ImageData>> _imageMap{};
     std::unordered_map<std::string, std::atomic<bool>> _lockMap{};
 
-    std::shared_ptr<MFA::RT::GpuTexture> _errorTexture{};
+    std::shared_ptr<mfa::RT::GpuTexture> _errorTexture{};
 
     static constexpr int MaxThreadCount = 2;
     static constexpr int MinThreadCount = 1;
-    MFA::ThreadPool threadPool{std::max(std::min(MaxThreadCount, (int)(std::thread::hardware_concurrency() * 0.5f)), MinThreadCount)};
+    mfa::ThreadPool threadPool{std::max(std::min(MaxThreadCount, (int)(std::thread::hardware_concurrency() * 0.5f)), MinThreadCount)};
 
 };

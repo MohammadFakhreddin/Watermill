@@ -16,7 +16,7 @@
 // TODO: User interface fix
 // TODO: Sprite renderer resource allocation fix
 
-namespace MFA
+namespace mfa
 {
     class TextOverlayPipeline;
     class ImageRenderer;
@@ -38,7 +38,7 @@ private:
 
     void Update(float deltaTime);
 
-    void Render(MFA::RT::CommandRecordState & recordState);
+    void Render(mfa::RT::CommandRecordState & recordState);
 
     void OnUI();
 
@@ -53,13 +53,13 @@ private:
     void AddFont(char const *name, char const *path);
 
     [[nodiscard]]
-    std::shared_ptr<MFA::Blob> RequestBlob(char const *address, bool ignoreCache);
+    std::shared_ptr<mfa::Blob> RequestBlob(char const *address, bool ignoreCache);
 
     [[nodiscard]]
-    std::shared_ptr<MFA::CustomFontRenderer> RequestFont(char const *font);
+    std::shared_ptr<mfa::CustomFontRenderer> RequestFont(char const *font);
 
     [[nodiscard]]
-    std::tuple<std::shared_ptr<MFA::RT::GpuTexture>, glm::vec2> RequestImage(char const *imageName);
+    std::tuple<std::shared_ptr<mfa::RT::GpuTexture>, glm::vec2> RequestImage(char const *imageName);
 
     [[nodiscard]]
     glm::vec2 GetInputAxis() const { return _inputAxis;}
@@ -70,19 +70,19 @@ private:
     [[nodiscard]]
     bool IsInputB_Pressed() const { return _inputB;}
 
-    std::shared_ptr<MFA::DisplayRenderPass> _displayRenderPass;
-    std::unique_ptr<MFA::UI> _ui;
-    std::unique_ptr<MFA::Gizmos> _gizmos;
+    std::shared_ptr<mfa::DisplayRenderPass> _displayRenderPass;
+    std::unique_ptr<mfa::UI> _ui;
+    std::unique_ptr<mfa::Gizmos> _gizmos;
 
-    std::shared_ptr<MFA::SolidFillRenderer> _solidFillRenderer;
-    std::shared_ptr<MFA::BorderRenderer> _borderRenderer;
-    std::shared_ptr<MFA::ImageRenderer> _imageRenderer;
-    std::shared_ptr<MFA::TextOverlayPipeline> _fontPipeline;
+    std::shared_ptr<mfa::SolidFillRenderer> _solidFillRenderer;
+    std::shared_ptr<mfa::BorderRenderer> _borderRenderer;
+    std::shared_ptr<mfa::ImageRenderer> _imageRenderer;
+    std::shared_ptr<mfa::TextOverlayPipeline> _fontPipeline;
     std::shared_ptr<SpriteRenderer> _spriteRenderer;
 
-    std::unordered_map<std::string, std::shared_ptr<MFA::Blob>> _blobMap;
-    std::unordered_map<std::string, std::shared_ptr<MFA::CustomFontRenderer>> _fontMap{};
-    std::unordered_map<std::string, std::tuple<std::shared_ptr<MFA::RT::GpuTexture>, glm::vec2>> _imageMap;
+    std::unordered_map<std::string, std::shared_ptr<mfa::Blob>> _blobMap;
+    std::unordered_map<std::string, std::shared_ptr<mfa::CustomFontRenderer>> _fontMap{};
+    std::unordered_map<std::string, std::tuple<std::shared_ptr<mfa::RT::GpuTexture>, glm::vec2>> _imageMap;
 
     enum class SceneID : int
     {

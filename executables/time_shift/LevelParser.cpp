@@ -8,7 +8,7 @@
 #include <fstream>
 #include <json.hpp>
 
-using namespace MFA;
+using namespace mfa;
 
 static glm::vec3 ToVec3(nlohmann::json const & j)
 {
@@ -91,7 +91,7 @@ LevelParser::LevelParser(const std::filesystem::path &json_path)
     }
     catch (std::exception &e)
     {
-        MFA_LOG_ERROR(e.what());
+        MFA_LOG_ERROR( "{}", e.what());
     }
 }
 
@@ -180,7 +180,7 @@ void LevelParser::ParseTransforms(Transform *parent, nlohmann::json const &rawCh
                         }
                         default:
                         {
-                            MFA_LOG_ERROR("Unknown component type: {}", static_cast<int>(type));
+                            MFA_LOG_ERROR("Unknown component type: {{}}", static_cast<int>(type));
                             break;
                         }
                     }

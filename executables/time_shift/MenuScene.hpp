@@ -20,9 +20,9 @@ public:
 
     void Update(float deltaTime) override;
 
-    void UpdateBuffers(MFA::RT::CommandRecordState &recordState) override;
+    void UpdateBuffers(mfa::RT::CommandRecordState &recordState) override;
 
-    void Render(MFA::RT::CommandRecordState &recordState) override;
+    void Render(mfa::RT::CommandRecordState &recordState) override;
 
     void Resize() override;
 

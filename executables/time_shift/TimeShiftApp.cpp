@@ -19,15 +19,14 @@
 #include "renderer/SolidFillRenderer.hpp"
 
 
-using namespace MFA;
+using namespace mfa;
 
 //=============================================================
 
 void TimeShiftApp::Run()
 {
-    auto* device = LogicalDevice::Instance;
 
-    device->SDL_EventSignal.Register([this](SDL_Event* event)->void{OnSDL_Event(event);});
+    LogicalDevice::SDL_EventSignal.Register([this](SDL_Event* event)->void{OnSDL_Event(event);});
 
     auto const swapChainResource = std::make_shared<SwapChainRenderResource>();
     auto const depthResource = std::make_shared<DepthRenderResource>();
@@ -38,7 +37,7 @@ void TimeShiftApp::Run()
         msaaResource
     );
 
-    device->ResizeEventSignal2.Register([this]()->void {
+    LogicalDevice::ResizeEventSignal2.Register([this]()->void {
         Resize();
     });
 
@@ -54,14 +53,14 @@ void TimeShiftApp::Run()
         _borderRenderer = std::make_shared<BorderRenderer>(borderPipeline);
     }
 
-    auto const imageSampler = RB::CreateSampler(device->GetVkDevice(), {
+    auto const imageSampler = RB::CreateSampler(LogicalDevice::GetVkDevice(), {
         .minFilter = VK_FILTER_NEAREST,
         .magFilter = VK_FILTER_NEAREST,
         .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
         .anisotropyEnabled = true,
-        .maxAnisotropy = device->GetPhysicalDeviceProperties().limits.maxSamplerAnisotropy,
+        .maxAnisotropy = LogicalDevice::GetPhysicalDeviceProperties().limits.maxSamplerAnisotropy,
     });
     {// Image
         auto const imagePipeline = std::make_shared<ImagePipeline>(_displayRenderPass, imageSampler);
@@ -76,8 +75,8 @@ void TimeShiftApp::Run()
         litehtml::position clip;
         clip.x = 0;
         clip.y = 0;
-        clip.width = device->GetWindowWidth();
-        clip.height = device->GetWindowHeight();
+        clip.width = LogicalDevice::GetWindowWidth();
+        clip.height = LogicalDevice::GetWindowHeight();
 
         WebViewContainer::Params webviewParams
         {
@@ -282,13 +281,13 @@ void TimeShiftApp::Run()
             }
         }
 
-        device->Update();
+        LogicalDevice::Update();
 
         if (_activeSceneID != _nextSceneID)
         {
-            LogicalDevice::Instance->DeviceWaitIdle();
+            LogicalDevice::DeviceWaitIdle();
             _currentScene = nullptr;
-            LogicalDevice::Instance->CleanRenderTasks();
+            LogicalDevice::CleanRenderTasks();
             ResourceManager::ForceCleanUp();
             _blobMap.clear();
             _imageMap.clear();
@@ -296,14 +295,14 @@ void TimeShiftApp::Run()
             _activeSceneID = _nextSceneID;
         }
 
-        auto recordState = device->AcquireRecordState(swapChainResource->GetSwapChainImages().swapChain);
+        auto recordState = LogicalDevice::AcquireRecordState(swapChainResource->GetSwapChainImages().swapChain);
         if (recordState.isValid == true)
         {
             auto const deltaTimeSec = Time::DeltaTimeSec();
             Update(deltaTimeSec);
             Render(recordState);
-            device->SubmitQueues(recordState);
-            device->Present(recordState, swapChainResource->GetSwapChainImages().swapChain);
+            LogicalDevice::SubmitQueues(recordState);
+            LogicalDevice::Present(recordState, swapChainResource->GetSwapChainImages().swapChain);
         }
 
         time->Update();
@@ -311,14 +310,14 @@ void TimeShiftApp::Run()
 
     time.reset();
 
-    device->DeviceWaitIdle();
+    LogicalDevice::DeviceWaitIdle();
 }
 
 //=============================================================
 
 void TimeShiftApp::Update(float const deltaTime)
 {
-    _ui->Update(deltaTime);
+    _ui->Update();
     _currentScene->Update(deltaTime);
 }
 
@@ -326,9 +325,8 @@ void TimeShiftApp::Update(float const deltaTime)
 
 void TimeShiftApp::Render(RT::CommandRecordState &recordState)
 {
-    auto *device = LogicalDevice::Instance;
 
-    device->BeginCommandBuffer(recordState, RT::CommandBufferType::Graphic);
+    LogicalDevice::BeginCommandBuffer(recordState, RT::CommandBufferType::Graphic);
 
     _currentScene->UpdateBuffers(recordState);
     _gizmos->UpdateBuffers(recordState);
@@ -337,11 +335,11 @@ void TimeShiftApp::Render(RT::CommandRecordState &recordState)
 
     _currentScene->Render(recordState);
     _gizmos->Render(recordState);
-    _ui->Render(recordState);
+    _ui->Render(recordState, Time::DeltaTimeSec());
 
     _displayRenderPass->End(recordState);
 
-    device->EndCommandBuffer(recordState);
+    LogicalDevice::EndCommandBuffer(recordState);
 }
 
 //=============================================================
@@ -367,8 +365,7 @@ void TimeShiftApp::OnUI()
 
 void TimeShiftApp::Resize()
 {
-    auto const * device = LogicalDevice::Instance;
-    RB::DeviceWaitIdle(device->GetVkDevice());
+    RB::DeviceWaitIdle(LogicalDevice::GetVkDevice());
 
     if (_currentScene != nullptr)
     {
@@ -496,8 +493,7 @@ void TimeShiftApp::OnSDL_Event(SDL_Event* event)
 
 void TimeShiftApp::Reload()
 {
-    auto const * device = LogicalDevice::Instance;
-    RB::DeviceWaitIdle(device->GetVkDevice());
+    RB::DeviceWaitIdle(LogicalDevice::GetVkDevice());
 
     // TODO: Reload shaders too
 
@@ -512,7 +508,6 @@ void TimeShiftApp::Reload()
 
 void TimeShiftApp::InitFontPipeline()
 {
-    auto *device = LogicalDevice::Instance;
     // Font
     RB::CreateSamplerParams fontSamplerParams{};
     fontSamplerParams.magFilter = VK_FILTER_NEAREST;
@@ -526,9 +521,9 @@ void TimeShiftApp::InitFontPipeline()
     fontSamplerParams.minLod = 0.0f;
     fontSamplerParams.maxLod = 1.0f;
     fontSamplerParams.borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_BLACK;
-    fontSamplerParams.maxAnisotropy = device->GetPhysicalDeviceProperties().limits.maxSamplerAnisotropy;
+    fontSamplerParams.maxAnisotropy = LogicalDevice::GetPhysicalDeviceProperties().limits.maxSamplerAnisotropy;
 
-    auto const fontSampler = RB::CreateSampler(device->GetVkDevice(), fontSamplerParams);
+    auto const fontSampler = RB::CreateSampler(LogicalDevice::GetVkDevice(), fontSamplerParams);
     MFA_ASSERT(fontSampler != nullptr);
     _fontPipeline = std::make_shared<TextOverlayPipeline>(_displayRenderPass, fontSampler);
     AddFont("JetBrainsMono", Path::Get("fonts/JetBrains-Mono/JetBrainsMono-Bold.ttf").c_str());
@@ -597,28 +592,27 @@ std::tuple<std::shared_ptr<RT::GpuTexture>, glm::vec2> TimeShiftApp::RequestImag
     }
     else
     {
-        auto * device = LogicalDevice::Instance;
 
         auto const path = Path::Get(imageName);
 
-        auto const commandBuffer = RB::BeginSingleTimeCommand(device->GetVkDevice(), *device->GetGraphicCommandPool());
+        auto const commandBuffer = RB::BeginSingleTimeCommand(LogicalDevice::GetVkDevice(), *LogicalDevice::GetGraphicCommandPool());
 
         auto const cpuTexture = Importer::UncompressedImage(path);
 
         std::vector<uint8_t> mipLevels{0};
         auto [gpuTexture, stageBuffer] = RB::CreateTexture(
             *cpuTexture,
-            device->GetVkDevice(),
-            device->GetPhysicalDevice(),
+            LogicalDevice::GetVkDevice(),
+            LogicalDevice::GetPhysicalDevice(),
             commandBuffer,
             mipLevels.size(),
             mipLevels.data()
         );
 
         RB::EndAndSubmitSingleTimeCommand(
-            device->GetVkDevice(),
-            *device->GetGraphicCommandPool(),
-            device->GetGraphicQueue(),
+            LogicalDevice::GetVkDevice(),
+            *LogicalDevice::GetGraphicCommandPool(),
+            LogicalDevice::GetGraphicQueue(),
             commandBuffer
         );
 

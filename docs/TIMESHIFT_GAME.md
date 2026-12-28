@@ -329,11 +329,12 @@ add_executable(TimeShift
     # ... other source files
 )
 
-target_link_libraries(TimeShift
-    engine
-    shared
-    webview
-    physics_2d
+target_link_libraries(TimeShift PRIVATE
+    mfa::render
+    mfa::shared
+    mfa::webview
+    mfa::gizmos
+    mfa::physics2d
 )
 ```
 

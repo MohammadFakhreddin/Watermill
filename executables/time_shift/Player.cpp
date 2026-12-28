@@ -3,8 +3,8 @@
 #include "BedrockAssert.hpp"
 
 Player::Player(
-    MFA::Transform* transform,
-    MFA::AABB_Collider* collider,
+    mfa::Transform* transform,
+    mfa::AABB_Collider* collider,
     float moveSpeed
 )
     : mTransform(transform)
@@ -23,7 +23,7 @@ void Player::Update(float deltaTime)
     {
         // Calculate movement vector
         glm::vec3 currentPosition = mTransform->GlobalPosition();
-        glm::vec3 moveVector = glm::vec3(mMovementInput.xy, 0.0f) * mMoveSpeed * deltaTime;
+        glm::vec3 moveVector = glm::vec3(mMovementInput.xy(), 0.0f) * mMoveSpeed * deltaTime;
 
         // Apply movement to transform
         glm::vec3 newPosition = currentPosition + moveVector;

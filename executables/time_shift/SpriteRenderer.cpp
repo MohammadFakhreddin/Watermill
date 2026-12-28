@@ -4,7 +4,7 @@
 
 #include <utility>
 
-using namespace MFA;
+using namespace mfa;
 
 //------------------------------------------------------------------------------------------------------------------
 
@@ -13,7 +13,7 @@ SpriteRenderer::~SpriteRenderer() = default;
 
 //------------------------------------------------------------------------------------------------------------------
 
-std::tuple<std::shared_ptr<MFA::RenderTypes::BufferAndMemory>, std::shared_ptr<MFA::RT::BufferGroup>>
+std::tuple<std::shared_ptr<mfa::RenderTypes::BufferAndMemory>, std::shared_ptr<mfa::RT::BufferGroup>>
 SpriteRenderer::AllocateVertexBuffer(
     VkCommandBuffer commandBuffer,
     int vertexCount,
@@ -21,7 +21,6 @@ SpriteRenderer::AllocateVertexBuffer(
     UV const *uvs
 )
 {
-    auto * device = LogicalDevice::Instance;
 
     std::vector<Pipeline::Vertex> vertexDataList{};
     for (int i = 0; i < vertexCount; ++i)
@@ -35,15 +34,15 @@ SpriteRenderer::AllocateVertexBuffer(
     auto const vertexAlias = Alias(vertexDataList.data(), vertexDataList.size());
 
     auto vertexStageBuffer = RB::CreateStageBuffer(
-        device->GetVkDevice(),
-        device->GetPhysicalDevice(),
+        LogicalDevice::GetVkDevice(),
+        LogicalDevice::GetPhysicalDevice(),
         vertexAlias.Len(),
         1
     );
 
     auto vertexBuffer = RB::CreateVertexBuffer(
-        device->GetVkDevice(),
-        device->GetPhysicalDevice(),
+        LogicalDevice::GetVkDevice(),
+        LogicalDevice::GetPhysicalDevice(),
         commandBuffer,
         *vertexStageBuffer->buffers[0],
         vertexAlias
@@ -54,27 +53,26 @@ SpriteRenderer::AllocateVertexBuffer(
 
 //------------------------------------------------------------------------------------------------------------------
 
-std::tuple<std::shared_ptr<MFA::RT::BufferAndMemory>, std::shared_ptr<MFA::RT::BufferGroup>>
+std::tuple<std::shared_ptr<mfa::RT::BufferAndMemory>, std::shared_ptr<mfa::RT::BufferGroup>>
 SpriteRenderer::AllocateIndexBuffer(
     VkCommandBuffer commandBuffer,
     int const indexCount,
     Index const * indices
 )
 {
-    auto *device = LogicalDevice::Instance;
 
     auto const indexAlias = Alias(indices, indexCount);
 
     auto indexStageBuffer = RB::CreateStageBuffer(
-        device->GetVkDevice(),
-        device->GetPhysicalDevice(),
+        LogicalDevice::GetVkDevice(),
+        LogicalDevice::GetPhysicalDevice(),
         indexAlias.Len(),
         1
     );
 
     auto indexBuffer = RB::CreateIndexBuffer(
-        device->GetVkDevice(),
-        device->GetPhysicalDevice(),
+        LogicalDevice::GetVkDevice(),
+        LogicalDevice::GetPhysicalDevice(),
         commandBuffer,
         *indexStageBuffer->buffers[0],
         indexAlias
@@ -89,8 +87,8 @@ std::shared_ptr<SpriteRenderer::Material> SpriteRenderer::AllocateMaterial(const
 {
     MFA_ASSERT(albedo != nullptr);
 
-    int const frameCount = LogicalDevice::Instance->GetMaxFramePerFlight();
-    std::vector<std::shared_ptr<MFA::RT::GpuTexture>> albedoList (frameCount);
+    int const frameCount = LogicalDevice::GetMaxFramePerFlight();
+    std::vector<std::shared_ptr<mfa::RT::GpuTexture>> albedoList (frameCount);
     for (int i = 0; i < frameCount; ++i)
     {
         albedoList[i] = albedo;
@@ -107,7 +105,7 @@ std::shared_ptr<SpriteRenderer::Material> SpriteRenderer::AllocateMaterial(const
 void SpriteRenderer::UpdateMaterial(
     int const frameIndex,
     Material & material,
-    std::shared_ptr<MFA::RT::GpuTexture> albedo
+    std::shared_ptr<mfa::RT::GpuTexture> albedo
 ) const
 {
     MFA_ASSERT(albedo != nullptr);

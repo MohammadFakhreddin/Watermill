@@ -11,7 +11,7 @@ class PatrolEnemy
 public:
 
     explicit PatrolEnemy(
-        MFA::Transform * transform,
+        mfa::Transform * transform,
         float speed,
         std::vector<glm::vec2> patrolPoints
     );
@@ -20,7 +20,7 @@ public:
 
 private:
 
-    MFA::Transform * _transform {};
+    mfa::Transform * _transform {};
     float _speed {};
     int _currentIndex = 0;
     int _direction = 1;

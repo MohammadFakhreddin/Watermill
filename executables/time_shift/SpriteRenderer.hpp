@@ -17,16 +17,16 @@ public:
 
     struct Material
     {
-        MFA::RT::DescriptorSetGroup descriptorSet {};
-        std::vector<std::shared_ptr<MFA::RT::GpuTexture>> albedoList {};
+        mfa::RT::DescriptorSetGroup descriptorSet {};
+        std::vector<std::shared_ptr<mfa::RT::GpuTexture>> albedoList {};
     };
 
     // TODO: This can be optimized like uvs might be per instance but vertices are per vertex
     struct Sprite
     {
-        std::shared_ptr<MFA::RT::BufferAndMemory> vertexData {};
+        std::shared_ptr<mfa::RT::BufferAndMemory> vertexData {};
         size_t indexCount{};
-        std::shared_ptr<MFA::RT::BufferAndMemory> indexData {};
+        std::shared_ptr<mfa::RT::BufferAndMemory> indexData {};
         std::shared_ptr<Material> material {};
     };
 
@@ -34,7 +34,7 @@ public:
 
     ~SpriteRenderer();
 
-    static std::tuple<std::shared_ptr<MFA::RenderTypes::BufferAndMemory>, std::shared_ptr<MFA::RT::BufferGroup>>
+    static std::tuple<std::shared_ptr<mfa::RenderTypes::BufferAndMemory>, std::shared_ptr<mfa::RT::BufferGroup>>
     AllocateVertexBuffer(
         VkCommandBuffer commandBuffer,
         int vertexCount,
@@ -42,7 +42,7 @@ public:
         UV const * uvs
     );
 
-    static std::tuple<std::shared_ptr<MFA::RT::BufferAndMemory>, std::shared_ptr<MFA::RT::BufferGroup>>
+    static std::tuple<std::shared_ptr<mfa::RT::BufferAndMemory>, std::shared_ptr<mfa::RT::BufferGroup>>
     AllocateIndexBuffer(
         VkCommandBuffer commandBuffer,
         int indexCount,
@@ -50,26 +50,26 @@ public:
     );
 
     [[nodiscard]]
-    std::shared_ptr<Material> AllocateMaterial(const std::shared_ptr<MFA::RT::GpuTexture> &albedo) const;
+    std::shared_ptr<Material> AllocateMaterial(const std::shared_ptr<mfa::RT::GpuTexture> &albedo) const;
 
     void UpdateMaterial(
         int frameIndex,
         Material & material,
-        std::shared_ptr<MFA::RT::GpuTexture> albedo
+        std::shared_ptr<mfa::RT::GpuTexture> albedo
     ) const;
 
     void ClearMaterials(int count, Material ** materials) const;
 
     [[nodiscard]]
     static std::unique_ptr<Sprite> CreateSprite(
-        std::shared_ptr<MFA::RT::BufferAndMemory> vertexBuffer,
+        std::shared_ptr<mfa::RT::BufferAndMemory> vertexBuffer,
         int indexCount,
-        std::shared_ptr<MFA::RT::BufferAndMemory> indexBuffer,
+        std::shared_ptr<mfa::RT::BufferAndMemory> indexBuffer,
         std::shared_ptr<Material> material
     );
 
     void Draw(
-        MFA::RT::CommandRecordState & recordState,
+        mfa::RT::CommandRecordState & recordState,
         Pipeline::PushConstants const & pushConstants,
         Sprite const & imageData
     ) const;
